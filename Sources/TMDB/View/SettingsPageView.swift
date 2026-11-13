@@ -51,6 +51,8 @@ public struct SettingsPageView: View {
                 .accessibilityIdentifier("settings.section.appearance")
             }
             .navigationTitle(L10n.settingsTitle)
+            // Inside this page's own stack: added from `TMDBAPITabView` it lands on the outer one.
+            .designShuffleToolbar()
             .accessibilityIdentifier("settings.page")
         }
         .fullScreenCover(isPresented: $showSwiftfin) {
