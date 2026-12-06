@@ -93,9 +93,9 @@ public struct MovieDetailPage<Route: Hashable>: View {
                     MovieCoverRow(movie: displayedMovie)
                         .frame(height: 250)
                 }
-                if let errorMessage = movieDetailViewModel.state.errorMessage {
+                if movieDetailViewModel.state.errorMessage != nil {
                     Section {
-                        SectionRetryView(message: errorMessage) {
+                        SectionRetryView(message: L10n.detailLoadFailed) {
                             await movieDetailViewModel.reload(movieId: movie.id)
                         }
                     }
@@ -127,7 +127,7 @@ public struct MovieDetailPage<Route: Hashable>: View {
                     }
                     if let pokedexRouteBuilder, PokemonMovieMatcher.shouldShowPokedexButton(for: displayedMovie) {
                         NavigationLink(value: pokedexRouteBuilder()) {
-                            Label("Open Pokédex", systemImage: "sparkles")
+                            Label(L10n.pokedexOpen, systemImage: "sparkles")
                         }
                     }
                     MovieCreditSection(
@@ -148,7 +148,7 @@ public struct MovieDetailPage<Route: Hashable>: View {
                 )
             }
             .listStyle(PlainListStyle())
-            .navigationBarTitle(Text(displayedMovie.userTitle), displayMode: .large)
+            .modifier(MovieDetailPageTitle(title: displayedMovie.userTitle))
         }
         // Separate tasks so the two requests run concurrently instead of being serialised.
         // SwiftUI cancels them when the page goes away, and each view model only loads once.
@@ -192,5 +192,9 @@ public struct MovieDetailPage<Route: Hashable>: View {
 #if DEBUG
 #Preview {
     TMDBMovieDetailPreviewCatalog.detailPage.view
+}
+
+#Preview("Pokédex link") {
+    TMDBMovieDetailPreviewCatalog.pokedexLink.view
 }
 #endif

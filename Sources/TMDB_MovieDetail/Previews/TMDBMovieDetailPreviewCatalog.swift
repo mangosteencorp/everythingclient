@@ -24,6 +24,10 @@ public enum TMDBMovieDetailPreviewCatalog: String, CaseIterable, Identifiable {
     case serverSection
     case serverSectionPlexOnly
     case sectionRetry
+    /// A Pokémon movie, so the page shows its "Open Pokédex" link.
+    case pokedexLink
+    /// Three loaded movies to swipe between, opened on the middle one.
+    case pager
 
     @MainActor @ViewBuilder
     public var view: some View {
@@ -31,7 +35,17 @@ public enum TMDBMovieDetailPreviewCatalog: String, CaseIterable, Identifiable {
         case .demo:
             TMDBMovieDetailDemoView()
         case .detailPage:
-            NavigationStack { Self.loadedPage }
+            NavigationStack { Self.loadedPage(movie: exampleMovieDetail) }
+        case .pokedexLink:
+            NavigationStack { Self.loadedPage(movie: Self.pokemonMovie) }
+        case .pager:
+            NavigationStack {
+                MovieDetailPager(
+                    movies: [exampleMovieDetail, sampleApeMovie, Self.pokemonMovie],
+                    selectedMovieId: sampleApeMovie.id,
+                    page: Self.loadedPage(movie:)
+                )
+            }
         case .creditSection:
             MovieCreditSection(movieId: exampleMovieCredits.id, creditsViewModel: Self.creditsViewModel, personRouteBuilder: { $0 })
         case .watchProviders, .watchProvidersLoading, .watchProvidersError:
@@ -62,24 +76,6 @@ public enum TMDBMovieDetailPreviewCatalog: String, CaseIterable, Identifiable {
     @MainActor @ViewBuilder
     private var staticView: some View {
         switch self {
-        case .crosslinePeople:
-            MovieCrosslinePeopleRow(title: "Cast", peoples: examplePeoples, personRouteBuilder: { $0 })
-        case .crosslinePeopleRedacted:
-            RedactedMovieCrosslinePeopleRow()
-        case .peopleSeeAllList:
-            NavigationStack {
-                List(examplePeoples) { people in PeopleListItem(people: people, personRouteBuilder: { $0 }) }
-            }
-        case .keywords:
-            MovieKeywords(keywords: Self.sampleKeywords, discoverMovieByKeywordRouteBuilder: { _ in 1 })
-        case .locations:
-            MovieLocations(locations: ["Los Angeles", "New York", "London", "Paris", "Tokyo", "Peru", "Amazon Rainforest"])
-        case .roundedBadges:
-            VStack(spacing: 10) {
-                RoundedBadge(text: "Hello, World!", color: .red)
-                RoundedBadge(text: "Gradient Badge", color: .blue, useGradient: true)
-                RoundedBadge(text: "Another Badge", color: .green, useGradient: true)
-            }
         case .ostSection:
             List {
                 MovieOSTSection(ostViewModel: Self.ostViewModel)
@@ -116,15 +112,15 @@ public enum TMDBMovieDetailPreviewCatalog: String, CaseIterable, Identifiable {
 private extension TMDBMovieDetailPreviewCatalog {
     /// The page with every section already loaded, so it never asks TMDB for anything.
     @MainActor
-    static var loadedPage: some View {
+    static func loadedPage(movie: Movie) -> some View {
         let apiService = PreviewTMDBAPIRequester()
         let movieDetailViewModel = MovieDetailViewModel(apiService: apiService)
-        movieDetailViewModel.state = .success(exampleMovieDetail)
+        movieDetailViewModel.state = .success(movie)
         let watchProvidersViewModel = MovieWatchProvidersViewModel(apiService: apiService)
         watchProvidersViewModel.state = .success(.example)
 
         return MovieDetailPage(
-            movie: exampleMovieDetail,
+            movie: movie,
             // Only used to build view models, and every one is passed in.
             apiService: TMDBAPIService(apiKey: ""),
             movieDetailViewModel: movieDetailViewModel,
@@ -134,7 +130,29 @@ private extension TMDBMovieDetailPreviewCatalog {
             jellyfinViewModel: jellyfinViewModel(title: exampleMovieDetail.userTitle),
             plexViewModel: plexViewModel(title: exampleMovieDetail.userTitle),
             discoverMovieByKeywordRouteBuilder: { _ in 1 },
-            photoSlidesRouteBuilder: { _, index in index }
+            photoSlidesRouteBuilder: { _, index in index },
+            pokedexRouteBuilder: { 2 }
+        )
+    }
+
+    /// Matched by `PokemonMovieMatcher` through both its title and the "pocket monsters" keyword.
+    static var pokemonMovie: Movie {
+        Movie(
+            id: 447_404,
+            originalTitle: "Pokémon Detective Pikachu",
+            title: "Pokémon Detective Pikachu",
+            overview: "In a world where people collect pocket-size monsters to do battle, a boy teams up with a talking Pikachu to find his missing father.",
+            posterPath: "/uhWvnFgg3BNlcUz0Re1HfQqIcCD.jpg",
+            backdropPath: nil,
+            popularity: 40.2,
+            voteAverage: 6.9,
+            voteCount: 5800,
+            releaseDate: "2019-05-03",
+            genres: [Genre(id: 28, name: "Action"), Genre(id: 10751, name: "Family")],
+            runtime: 104,
+            status: "Released",
+            video: false,
+            keywords: Movie.Keywords(keywords: [Keyword(id: 11_551, name: "pocket monsters")])
         )
     }
 

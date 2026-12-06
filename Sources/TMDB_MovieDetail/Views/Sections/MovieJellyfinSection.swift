@@ -53,8 +53,8 @@ public struct MovieJellyfinSection: View {
                         }
                     })
 
-            case .error(let message):
-                SectionRetryView(message: message) {
+            case .error:
+                SectionRetryView(message: L10n.jellyfinLoadFailed) {
                     await jellyfinViewModel.reload(title: movieTitle, tmdbID: movieId)
                 }
 

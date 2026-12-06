@@ -10,20 +10,22 @@ import Foundation
 // swiftlint:disable explicit_type_interface function_parameter_count identifier_name line_length
 // swiftlint:disable nesting type_body_length type_name vertical_whitespace_opening_braces
 public enum L10n {
+  /// Couldn't load cast & crew
+  public static let castLoadFailed = L10n.tr("Localizable", "cast_load_failed", fallback: "Couldn't load cast & crew")
   /// Cast
   public static let castSectionTitle = L10n.tr("Localizable", "cast_section_title", fallback: "Cast")
   /// Crew
   public static let crewSectionTitle = L10n.tr("Localizable", "crew_section_title", fallback: "Crew")
-  /// Error: %@
-  public static func errorFormat(_ p1: Any) -> String {
-    return L10n.tr("Localizable", "error_format", String(describing: p1), fallback: "Error: %@")
-  }
+  /// Couldn't load movie details
+  public static let detailLoadFailed = L10n.tr("Localizable", "detail_load_failed", fallback: "Couldn't load movie details")
   /// Checking your Jellyfin library...
   public static let jellyfinCheckingLibrary = L10n.tr("Localizable", "jellyfin_checking_library", fallback: "Checking your Jellyfin library...")
   /// %@ in
   public static func jellyfinElapsedFormat(_ p1: Any) -> String {
     return L10n.tr("Localizable", "jellyfin_elapsed_format", String(describing: p1), fallback: "%@ in")
   }
+  /// Couldn't check your Jellyfin library
+  public static let jellyfinLoadFailed = L10n.tr("Localizable", "jellyfin_load_failed", fallback: "Couldn't check your Jellyfin library")
   /// Open
   public static let jellyfinOpen = L10n.tr("Localizable", "jellyfin_open", fallback: "Open")
   /// Open this movie's page in Swiftfin without starting playback.
@@ -84,6 +86,10 @@ public enum L10n {
   public static func plexWatchedProgressFormat(_ p1: Int, _ p2: Any) -> String {
     return L10n.tr("Localizable", "plex_watched_progress_format", p1, String(describing: p2), fallback: "%d%% watched • %@")
   }
+  /// Open Pokédex
+  public static let pokedexOpen = L10n.tr("Localizable", "pokedex_open", fallback: "Open Pokédex")
+  /// Pokédex
+  public static let pokedexTitle = L10n.tr("Localizable", "pokedex_title", fallback: "Pokédex")
   /// %@ ratings
   public static func ratingsFormat(_ p1: Any) -> String {
     return L10n.tr("Localizable", "ratings_format", String(describing: p1), fallback: "%@ ratings")
@@ -100,6 +106,10 @@ public enum L10n {
   public static let separator = L10n.tr("Localizable", "separator", fallback: "•")
   /// Server
   public static let serverSectionTitle = L10n.tr("Localizable", "server_section_title", fallback: "Server")
+  /// Couldn't load the soundtrack
+  public static let soundtrackLoadFailed = L10n.tr("Localizable", "soundtrack_load_failed", fallback: "Couldn't load the soundtrack")
+  /// Couldn't load where to watch
+  public static let watchProvidersLoadFailed = L10n.tr("Localizable", "watch_providers_load_failed", fallback: "Couldn't load where to watch")
 }
 // swiftlint:enable explicit_type_interface function_parameter_count identifier_name line_length
 // swiftlint:enable nesting type_body_length type_name vertical_whitespace_opening_braces
