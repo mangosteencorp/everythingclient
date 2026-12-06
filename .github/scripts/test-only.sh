@@ -9,6 +9,7 @@ TEST_SCHEMES=(
   "TMDB_TVShowDetail_Tests"
   "TMDB_Person_Tests"
   "TMDB_Profile_Tests"
+  "TMDB_Search_Tests"
 )
 
 if [ -z "${SIMULATOR_ID:-}" ]; then
