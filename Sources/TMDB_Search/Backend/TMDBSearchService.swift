@@ -45,18 +45,59 @@ public struct TMDBSearchService: TMDBSearchServicing {
         let filters = filters.narrowed(to: scope)
 
         do {
-            switch scope {
-            case .multi: return .success(try await multi(trimmed, filters, page))
-            case .movies: return .success(try await movies(trimmed, filters, page))
-            case .tvShows: return .success(try await tvShows(trimmed, filters, page))
-            case .people: return .success(try await people(trimmed, filters, page))
-            case .collections: return .success(try await collections(trimmed, filters, page))
-            case .companies: return .success(try await companies(trimmed, page))
-            case .keywords: return .success(try await keywords(trimmed, page))
-            }
+            let results = try await search(scope, trimmed, filters, page)
+            // Only a first page that is also the last one: a query with more pages to scroll
+            // through already found plenty.
+            guard (page ?? 1) == 1, !results.hasMore else { return .success(results) }
+            return .success(await addingNearMisses(to: results, scope, trimmed, filters))
         } catch {
             return .failure(error)
         }
+    }
+
+    /// The longest query that gets a near-miss search, since that costs one request per word.
+    static let maxNearMissWords = 4
+
+    private func search(
+        _ scope: SearchScope,
+        _ query: String,
+        _ filters: SearchFilters,
+        _ page: Int?
+    ) async throws -> SearchResultPage {
+        switch scope {
+        case .multi: return try await multi(query, filters, page)
+        case .movies: return try await movies(query, filters, page)
+        case .tvShows: return try await tvShows(query, filters, page)
+        case .people: return try await people(query, filters, page)
+        case .collections: return try await collections(query, filters, page)
+        case .companies: return try await companies(query, page)
+        case .keywords: return try await keywords(query, page)
+        }
+    }
+
+    /// TMDB's API only returns titles containing every word as typed, so one typo hides the
+    /// title: "Internal Affairs" never finds "Infernal Affairs", though tmdb.org's own search
+    /// box does. Searching again with each word left out in turn finds it through the words that
+    /// were typed right; `NearMiss` then keeps only the titles the whole query nearly spells.
+    private func addingNearMisses(
+        to results: SearchResultPage,
+        _ scope: SearchScope,
+        _ query: String,
+        _ filters: SearchFilters
+    ) async -> SearchResultPage {
+        let words = query.split(whereSeparator: \.isWhitespace)
+        guard (2 ... Self.maxNearMissWords).contains(words.count) else { return results }
+
+        var seen = Set(results.items.map(\.id))
+        var nearMisses: [SearchResultItem] = []
+        for index in words.indices {
+            var rest = words
+            rest.remove(at: index)
+            // A failed retry just means no extra rows; the search itself already succeeded.
+            guard let page = try? await search(scope, rest.joined(separator: " "), filters, nil) else { continue }
+            nearMisses += page.items.filter { NearMiss.matches($0.title, query: query) && seen.insert($0.id).inserted }
+        }
+        return SearchResultPage(items: results.items + nearMisses, page: results.page, totalPages: results.totalPages)
     }
 
     public func trending() async -> Result<[SearchResultItem], Error> {
