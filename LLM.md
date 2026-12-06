@@ -1,6 +1,7 @@
 @.agents/feature-build-guide.md
 @.agents/git-commit.md
 Refer to me as Mr. Client.
+When starting session, show me what repo and what branch we're on.
 
 DO NOT work on these branches: `main`, `dev`.
 
